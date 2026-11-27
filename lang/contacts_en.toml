@@ -1,6 +1,7 @@
 module_contacts = "Contacts"
 
-contacts_list_row = "%s (%s open)"
+contacts_list_row = "%s (nothing open)"
+contacts_list_row_next = "%s (%s open), next: %s"
 contacts_note_open = "#%s %s %s (due %s)"
 contacts_note_done = "#%s %s %s (done, was due %s)"
 contacts_open_row = "#%s %s: %s (due %s)"

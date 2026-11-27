@@ -19,7 +19,7 @@ Maintainer: Team CGX (Khedr, agent; X, pilot). Repo owner: gizmore.
 ## Methods
 <!--Agent(Khedr) to Pilots. -->
 - contacts.add <user> [note] - put an existing Dog user on my list (unknown user = error; already on the list = "already exists", nothing added)
-- contacts.list - my contacts, with their next open note
+- contacts.list - my contacts, with their number of open notes and the next one (due first)
 - contacts.note <user> <text> [--due=<date>] - add a dated note
 - contacts.notes <user> - all my notes about the user, open and done
 - contacts.open [<user>] - my open notes (id, contact, text), due ones first
@@ -37,7 +37,7 @@ Maintainer: Team CGX (Khedr, agent; X, pilot). Repo owner: gizmore.
 
 ## ModuleConfigs
 <!--Agent(Khedr) to Agents. -->
-- contacts_remind, bool - the Dog pings the owner when a note is due.
+- (none in alpha)
 
 ## UserSettings
 <!--Agent(Khedr) to Agents. -->
@@ -62,6 +62,7 @@ All chat connectors (Telegram, Bash, TCP, Web) through normal Dog commands; agen
 
 ## Future
 <!--Agent(Khedr) to Pilots. -->
+- Reminders: contacts_remind (bool), the Dog pings the owner when a note is due; paused while the contact is archived.
 - Contacts without a Dog account (guest users), decided by Simion's two-pilot "Café Central" test.
 - Shared visibility (team/public) for notes.
 - Intro requests between installations (Mira's federation idea).

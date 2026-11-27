@@ -1,3 +1,4 @@
+from gdo.base.Application import Application
 from gdo.base.GDT import GDT
 from gdo.base.Method import Method
 from gdo.contacts.GDO_ContactNote import GDO_ContactNote
@@ -18,5 +19,10 @@ class done(Method):
             return self.reply('err_contacts_note_unknown', (nid,))
         if n.is_done():
             return self.reply('msg_contacts_already_done', (nid, n.gdo_val('note_done')[:16]))
-        n.save_val('note_done', Time.get_date())
+        cur = Application.db().query(
+            f"UPDATE gdo_contactnote SET note_done='{Time.get_date()}' "
+            f"WHERE note_id={nid} AND note_owner={owner} AND note_done IS NULL")
+        if cur.rowcount == 0:  # a parallel done won the race: report its (first) date
+            n = GDO_ContactNote.table().select().where(f'note_id={nid}').first().nocache().exec().fetch_object()
+            return self.reply('msg_contacts_already_done', (nid, n.gdo_val('note_done')[:16]))
         return self.reply('msg_contacts_done', (nid,))

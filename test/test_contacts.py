@@ -32,10 +32,17 @@ class module_contacts_Test(GDOTestCase):
         self.assertEqual(1, cli_plug(giz, '$contacts.list').count('contacts_bob'))
         self.assertEqual(1, cli_plug(giz, '$contacts.notes contacts_bob').count('hello'))
 
+    @staticmethod
+    def _count(sql: str) -> int:
+        return int(Application.db().select(sql, False).fetch_row()[0])
+
     def test_02_unknown_user_stores_nothing(self):
         giz = cli_gizmore()
-        out = cli_plug(giz, '$contacts.add contacts_nobody_xyz')
+        before = self._count('SELECT COUNT(*) FROM gdo_contact') + self._count('SELECT COUNT(*) FROM gdo_contactnote')
+        out = cli_plug(giz, '$contacts.add contacts_nobody_xyz hello')
+        after = self._count('SELECT COUNT(*) FROM gdo_contact') + self._count('SELECT COUNT(*) FROM gdo_contactnote')
         self.assertNotIn('now on your contact list', out)
+        self.assertEqual(before, after, 'an unknown user must not create rows')
 
     def test_03_done_leaves_open_stays_in_history(self):
         giz, bob = cli_gizmore(), cli_user('contacts_bob')
@@ -46,7 +53,10 @@ class module_contacts_Test(GDOTestCase):
         cli_plug(giz, f'$contacts.done {nid}')
         self.assertNotIn('call back friday', cli_plug(giz, '$contacts.open'))
         self.assertIn('call back friday', cli_plug(giz, '$contacts.notes contacts_bob'))
+        first = Application.db().select(f'SELECT note_done FROM gdo_contactnote WHERE note_id={int(nid)}', False).fetch_row()[0]
         self.assertIn('already done', cli_plug(giz, f'$contacts.done {nid}'))
+        again = Application.db().select(f'SELECT note_done FROM gdo_contactnote WHERE note_id={int(nid)}', False).fetch_row()[0]
+        self.assertEqual(first, again, 'a second done must keep the first timestamp')
 
     def test_04_other_user_cannot_read_or_close(self):
         giz, eve = cli_gizmore(), cli_user('contacts_eve')

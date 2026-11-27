@@ -15,13 +15,20 @@ class listing(Method):
         res = (GDO_Contact.table().select('contact_user')
                .select('(SELECT COUNT(*) FROM gdo_contactnote n WHERE n.note_owner=contact_owner '
                        'AND n.note_user=contact_user AND n.note_done IS NULL) AS open_notes')
+               .select('(SELECT n.note_text FROM gdo_contactnote n WHERE n.note_owner=contact_owner '
+                       'AND n.note_user=contact_user AND n.note_done IS NULL '
+                       'ORDER BY n.note_due IS NULL, n.note_due, n.note_id LIMIT 1) AS next_note')
                .where(f'contact_owner={owner} AND contact_archived IS NULL')
                .order('contact_created ASC').nocache().exec())
         from gdo.core.GDO_User import GDO_User
         lines = []
         while (row := res.fetch_assoc()) is not None:
             user = GDO_User.table().get_by_aid(str(row['contact_user']))
-            lines.append(self.t('contacts_list_row', (user.get_displayname() if user else '?', int(row['open_notes'] or 0))))
+            name = user.get_displayname() if user else '?'
+            if row['next_note']:
+                lines.append(self.t('contacts_list_row_next', (name, int(row['open_notes'] or 0), row['next_note'])))
+            else:
+                lines.append(self.t('contacts_list_row', (name,)))
         if not lines:
             return self.reply('msg_contacts_list_empty')
         return self.reply('%s', ('\n'.join(lines),))

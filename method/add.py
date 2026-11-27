@@ -1,3 +1,4 @@
+from gdo.base.Application import Application
 from gdo.base.GDT import GDT
 from gdo.base.Method import Method
 from gdo.contacts.GDO_Contact import GDO_Contact
@@ -23,7 +24,14 @@ class add(Method):
                 contact.save_val('contact_archived', None)
                 return self.reply('msg_contacts_restored', (name,))
             return self.reply('msg_contacts_exists', (name,))
-        GDO_Contact.blank({'contact_owner': owner.get_id(), 'contact_user': user.get_id()}).insert()
-        if text := (self.param_val('note') or '').strip():
-            GDO_ContactNote.blank({'note_owner': owner.get_id(), 'note_user': user.get_id(), 'note_text': text}).insert()
+        db = Application.db()
+        db.begin()  # contact + first note: both or none, so a retry never hides a missing note
+        try:
+            GDO_Contact.blank({'contact_owner': owner.get_id(), 'contact_user': user.get_id()}).insert()
+            if text := (self.param_val('note') or '').strip():
+                GDO_ContactNote.blank({'note_owner': owner.get_id(), 'note_user': user.get_id(), 'note_text': text}).insert()
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
         return self.reply('msg_contacts_added', (name,))
