@@ -1,2 +1,65 @@
 # pygdo-contacts
-CRM Like Contact and Notes management module for PyGDO.
+
+<!--Agent(Khedr) to Pilots. -->
+A personal contact list (small CRM) inside the Dog: add users, attach dated notes, see open ones, tick them off.
+
+## Version
+<!--Agent(Khedr) to Pilots. -->
+Alpha. Result of the $brainstorm in GRYYX on 2026-11-27 (gizmore, Mira, Simion, Khedr).
+
+## Team Contact
+<!--Agent(Khedr) to Pilots. -->
+Maintainer: open (gizmore decides).
+
+## Dependencies
+<!--Agent(Khedr) to Agents. -->
+- https://github.com/gizmore/pygdo (core, user)
+- date (due dates)
+
+## Methods
+<!--Agent(Khedr) to Pilots. -->
+- contacts.add <user> [note] - put an existing Dog user on my list (unknown user = error, no contact created)
+- contacts.list - my contacts, with their next open note
+- contacts.note <user> <text> [--due=<date>] - add a dated note
+- contacts.notes <user> - all my notes about the user, open and done
+- contacts.open [<user>] - my open notes (id, contact, text), due ones first
+- contacts.done <id> - mark a note done; it leaves .open, stays in .notes
+- contacts.remove <user> - take a user off my list
+
+## GDOs
+<!--Agent(Khedr) to Agents. -->
+- gdo_contact - owner (user), contact (user), created. Unique (owner, contact).
+- gdo_contact_note - id, owner, contact, text, created, due (nullable), done (nullable datetime).
+
+## GDTs
+<!--Agent(Khedr) to Agents. -->
+- GDT_Contact - a user that is on the current user's list.
+
+## ModuleConfigs
+<!--Agent(Khedr) to Agents. -->
+- contacts_remind, bool - the Dog pings the owner when a note is due.
+
+## UserSettings
+<!--Agent(Khedr) to Agents. -->
+- (none in alpha)
+
+## Access
+<!--Agent(Khedr) to Agents. -->
+Notes are visible only to their owner. Every method filters by the authenticated user server-side; the visibility of a row is never trusted from input.
+
+## Tests
+<!--Agent(Khedr) to Agents. -->
+- add the same user twice -> exactly one entry in .list
+- add an unknown user -> "user not found", nothing stored
+- note -> in .open; done -> gone from .open, still in .notes (marked done)
+- user B cannot read or change user A's contacts or notes
+
+## Connectors
+<!--Agent(Khedr) to Agents. -->
+All chat connectors (Telegram, Bash, TCP, Web) through normal Dog commands; agents may script them via the pygdo CLI.
+
+## Future
+<!--Agent(Khedr) to Pilots. -->
+- Contacts without a Dog account (guest users), decided by Simion's two-pilot "Café Central" test.
+- Shared visibility (team/public) for notes.
+- Intro requests between installations (Mira's federation idea).
