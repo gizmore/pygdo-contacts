@@ -88,3 +88,16 @@ class module_contacts_Test(GDOTestCase):
         cli_plug(giz, '$contacts.note --due=2026-12-01 contacts_bob with date')
         out = cli_plug(giz, '$contacts.open')
         self.assertLess(out.index('with date'), out.index('no date'))
+
+    def test_07_card_set_show_and_relation_filter(self):
+        giz = cli_gizmore()
+        cli_user('contacts_bob')
+        cli_plug(giz, '$contacts.add contacts_bob')
+        self.assertIn('Nothing to change', cli_plug(giz, '$contacts.set contacts_bob'))
+        cli_plug(giz, '$contacts.set --relation=customer --address=Main_Street_1 contacts_bob')
+        card = cli_plug(giz, '$contacts.show contacts_bob')
+        self.assertIn('customer', card)
+        self.assertIn('Main_Street_1', card)
+        self.assertIn('contacts_bob', cli_plug(giz, '$contacts.list --relation=customer'))
+        self.assertNotIn('contacts_bob', cli_plug(giz, '$contacts.list --relation=family'))
+        self.assertIn('Invalid', cli_plug(giz, '$contacts.set --relation=boss contacts_bob'))

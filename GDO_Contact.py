@@ -1,5 +1,7 @@
 from gdo.base.GDO import GDO
 from gdo.base.GDT import GDT
+from gdo.contacts.GDT_ContactRelation import GDT_ContactRelation
+from gdo.core.GDT_Text import GDT_Text
 from gdo.core.GDT_User import GDT_User
 from gdo.date.GDT_Created import GDT_Created
 from gdo.date.GDT_Timestamp import GDT_Timestamp
@@ -12,6 +14,8 @@ class GDO_Contact(GDO):
         return [
             GDT_User('contact_owner').primary(),
             GDT_User('contact_user').primary(),
+            GDT_ContactRelation('contact_relation'),
+            GDT_Text('contact_address'),
             GDT_Created('contact_created'),
             GDT_Timestamp('contact_archived'),
         ]
