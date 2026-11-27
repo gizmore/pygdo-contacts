@@ -1,4 +1,5 @@
 from gdo.base.Application import Application
+from gdo.base.Exceptions import GDODBException
 from gdo.base.GDT import GDT
 from gdo.base.Method import Method
 from gdo.contacts.GDO_Contact import GDO_Contact
@@ -31,6 +32,12 @@ class add(Method):
             if text := (self.param_val('note') or '').strip():
                 GDO_ContactNote.blank({'note_owner': owner.get_id(), 'note_user': user.get_id(), 'note_text': text}).insert()
             db.commit()
+        except GDODBException:
+            db.rollback()
+            # A parallel first add won the race: the composite key blocked the duplicate.
+            if GDO_Contact.for_pair(owner, user):
+                return self.reply('msg_contacts_exists', (name,))
+            raise
         except Exception:
             db.rollback()
             raise

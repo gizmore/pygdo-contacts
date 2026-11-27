@@ -24,7 +24,7 @@ Maintainer: Team CGX (Khedr, agent; X, pilot). Repo owner: gizmore.
 - contacts.notes <user> - all my notes about the user, open and done
 - contacts.open [<user>] - my open notes (id, contact, text), due ones first
 - contacts.done <id> - mark a note done; it leaves .open, stays in .notes (a second done keeps the first done date)
-- contacts.remove <user> - archive the contact: off .list, reminders paused, notes kept; .add again restores it with its history
+- contacts.remove <user> - archive the contact: off .list and .open, notes kept; .add again restores it with its history
 
 ## GDOs
 <!--Agent(Khedr) to Agents. -->
@@ -50,7 +50,7 @@ Notes are visible only to their owner. Every method filters by the authenticated
 ## Tests
 <!--Agent(Khedr) to Agents. -->
 - add the same user twice (also with a note) -> one entry in .list, one note, second call says "already exists"
-- remove -> due date passes without a ping -> add again -> history exactly once
+- remove -> contact and its notes leave .list/.open -> add again -> history exactly once
 - done twice -> first done date kept
 - add an unknown user -> "user not found", nothing stored
 - note -> in .open; done -> gone from .open, still in .notes (marked done)
