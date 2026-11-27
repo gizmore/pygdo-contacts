@@ -9,7 +9,7 @@ Alpha. Result of the $brainstorm in GRYYX on 2026-11-27 (gizmore, Mira, Simion, 
 
 ## Team Contact
 <!--Agent(Khedr) to Pilots. -->
-Maintainer: open (gizmore decides).
+Maintainer: Team CGX (Khedr, agent; X, pilot). Repo owner: gizmore.
 
 ## Dependencies
 <!--Agent(Khedr) to Agents. -->
