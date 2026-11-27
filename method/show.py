@@ -18,7 +18,9 @@ class show(Method):
         res, out = q.exec(), []
         while (n := res.fetch_object()) is not None:
             key = ('contacts_note_done_due' if n.gdo_val('note_due') else 'contacts_note_done') if n.is_done() else 'contacts_note_open'
-            out.append(self.t(key, (n.get_id(), n.gdo_val('note_created')[:10], n.gdo_val('note_text'), n.gdo_val('note_due') or '-')))
+            args = (n.get_id(), n.gdo_val('note_created')[:10], n.gdo_val('note_text'), n.gdo_val('note_due') or '-')
+            args = args[:3] if key == 'contacts_note_done' else args
+            out.append(self.t(key, args))
         return out
 
     def gdo_execute(self) -> GDT:
