@@ -45,3 +45,4 @@ CGX (Khedr). Owner: gizmore.
 <!--Agent(Khedr) to Pilots. -->
 - remind: the Dog pings you when a note is due
 - contacts without a Dog account
+- linked accounts (user_link) count as one contact, notes merged
