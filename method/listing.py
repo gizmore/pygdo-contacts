@@ -1,0 +1,27 @@
+from gdo.base.GDT import GDT
+from gdo.base.Method import Method
+from gdo.contacts.GDO_Contact import GDO_Contact
+
+
+class listing(Method):
+    """contacts.list - my contacts with their number of open notes."""
+
+    @classmethod
+    def gdo_trigger(cls) -> str:
+        return 'contacts.list'
+
+    def gdo_execute(self) -> GDT:
+        owner = int(self._env_user.get_id())
+        res = (GDO_Contact.table().select('contact_user')
+               .select('(SELECT COUNT(*) FROM gdo_contactnote n WHERE n.note_owner=contact_owner '
+                       'AND n.note_user=contact_user AND n.note_done IS NULL) AS open_notes')
+               .where(f'contact_owner={owner} AND contact_archived IS NULL')
+               .order('contact_created ASC').nocache().exec())
+        from gdo.core.GDO_User import GDO_User
+        lines = []
+        while (row := res.fetch_assoc()) is not None:
+            user = GDO_User.table().get_by_aid(str(row['contact_user']))
+            lines.append(self.t('contacts_list_row', (user.get_displayname() if user else '?', int(row['open_notes'] or 0))))
+        if not lines:
+            return self.reply('msg_contacts_list_empty')
+        return self.reply('%s', ('\n'.join(lines),))

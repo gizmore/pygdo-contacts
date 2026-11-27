@@ -13,8 +13,13 @@ if TYPE_CHECKING:
 
 class module_contacts(GDO_Module):
 
+    def gdo_dependencies(self) -> list:
+        return ['date', 'table', 'user']
+
     def gdo_classes(self) -> list[type[GDO]]:
-        return []
+        from gdo.contacts.GDO_Contact import GDO_Contact
+        from gdo.contacts.GDO_ContactNote import GDO_ContactNote
+        return [GDO_Contact, GDO_ContactNote]
 
     async def gdo_install(self):
         pass
@@ -36,4 +41,4 @@ class module_contacts(GDO_Module):
         self.add_css('css/pygdo-contacts.css')
 
     def gdo_init_sidebar(self, page: 'GDT_Page'):
-        page._left_bar.add_field(GDT_Link().href(self.href('overview')).text('module_contacts'))
+        page._left_bar.add_field(GDT_Link().href(self.href('listing')).text('module_contacts'))

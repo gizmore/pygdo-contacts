@@ -1,0 +1,29 @@
+from gdo.base.GDT import GDT
+from gdo.base.Method import Method
+from gdo.contacts.GDO_Contact import GDO_Contact
+from gdo.contacts.GDO_ContactNote import GDO_ContactNote
+from gdo.core.GDT_RestOfText import GDT_RestOfText
+from gdo.core.GDT_User import GDT_User
+
+
+class add(Method):
+    """contacts.add <user> [note] - put an existing user on my list. Idempotent; restores an archived contact."""
+
+    def gdo_parameters(self) -> list[GDT]:
+        return [
+            GDT_User('user').not_null().positional(),
+            GDT_RestOfText('note').positional(),
+        ]
+
+    def gdo_execute(self) -> GDT:
+        owner, user = self._env_user, self.param_value('user')
+        name = user.get_displayname()
+        if contact := GDO_Contact.for_pair(owner, user):
+            if contact.is_archived():
+                contact.save_val('contact_archived', None)
+                return self.reply('msg_contacts_restored', (name,))
+            return self.reply('msg_contacts_exists', (name,))
+        GDO_Contact.blank({'contact_owner': owner.get_id(), 'contact_user': user.get_id()}).insert()
+        if text := (self.param_val('note') or '').strip():
+            GDO_ContactNote.blank({'note_owner': owner.get_id(), 'note_user': user.get_id(), 'note_text': text}).insert()
+        return self.reply('msg_contacts_added', (name,))
