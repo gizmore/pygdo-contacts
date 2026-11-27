@@ -25,7 +25,7 @@ CGX (Khedr). Owner: gizmore.
 - contacts.notes <user> - all notes
 - contacts.open [<user>] - open notes, due first
 - contacts.done <id> - close a note
-- contacts.remove <user> - archive, notes kept
+- contacts.remove <user> - archive; notes stay readable via contacts.notes
 
 ## GDOs
 <!--Agent(Khedr) to Agents. -->
