@@ -30,7 +30,7 @@ CGX (Khedr). Owner: gizmore.
 ## GDOs
 <!--Agent(Khedr) to Agents. -->
 - gdo_contact - owner, user, relation, address, created, archived
-- gdo_contact_note - id, owner, user, text, created, due, done
+- gdo_contact_note - id, owner, user, text, created, due, done, reminded
 
 ## GDTs
 <!--Agent(Khedr) to Agents. -->
@@ -40,9 +40,10 @@ CGX (Khedr). Owner: gizmore.
 <!--Agent(Khedr) to Agents. -->
 - Everything is private to its owner; every query filters by the authenticated user.
 - add twice: one contact. remove + add: history back. done twice: first date kept.
+- Remind: every minute the Dog pings the owner privately for each open note with due <= today (UTC): one ping per note, then reminded is set. Done or archived = no ping.
+- Owners on a server without a chat connector (web) get no ping; they see due notes first in contacts.open.
 
 ## Future
 <!--Agent(Khedr) to Pilots. -->
-- remind: the Dog pings you when a note is due
 - contacts without a Dog account
 - linked accounts (user_link) count as one contact, notes merged

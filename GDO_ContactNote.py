@@ -20,6 +20,7 @@ class GDO_ContactNote(GDO):
             GDT_Created('note_created'),
             GDT_DueDate('note_due'),
             GDT_Timestamp('note_done'),
+            GDT_Timestamp('note_reminded'),
         ]
 
     def is_done(self) -> bool:
