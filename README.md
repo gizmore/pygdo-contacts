@@ -45,5 +45,5 @@ CGX (Khedr). Owner: gizmore.
 
 ## Future
 <!--Agent(Khedr) to Pilots. -->
-- contacts without a Dog account
+- contacts without a Dog account (proposal, waiting for gizmore): gdo_contact_person - owner, name, address, relation, created, archived; contacts.add --name="Bob the plumber" creates one; notes point to a user OR a person. Alternative: a disabled placeholder gdo_user.
 - linked accounts (user_link) count as one contact, notes merged
