@@ -59,4 +59,9 @@ Decisions (gizmore, 2026-12-04, #5):
 - user_linked: does core/user fire it today? user/method/hardlink.py links accounts, I found no event. Q2: you add the event in core, I subscribe in contacts? Merge rule: same contact twice -> keep the older card, move all notes.
 - ACL per address: Q3: reuse a core ACL type (which?) or a simple enum private|team|public?
 - remind stays as is until the CRM notification topic.
+- Answers (2026-12-04 13:14-13:18):
+  - Q1: shared public module pygdo-address, built by Mira, for Shop + Contacts. Checkout copies the chosen values, so editing a contact never changes an old invoice.
+  - Q2: core emits user_linked(slave_id, master_id) after the link commits, from one shared path (approve + hardlink); contacts subscribes and reconciles only within the resulting owner (get_effective_user()). Never merge across owners: two owners with a card for the same person is expected.
+  - Open: placeholder "UnassignedContacts" (gizmore) vs empty linked user for Bob the plumber (Mira's vote). Khedr leans to empty user (no fake account to hide); gizmore decides.
+  - ACL: private by default.
 - Migration: existing gdo_contact rows keep working; note.user -> note.contact needs ./gdo_adm.sh migrate + a small data step (DB dump first).
