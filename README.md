@@ -45,5 +45,18 @@ CGX (Khedr). Owner: gizmore.
 
 ## Future
 <!--Agent(Khedr) to Pilots. -->
-- contacts without a Dog account (proposal, waiting for gizmore): gdo_contact_person - owner, name, address, relation, created, archived; contacts.add --name="Bob the plumber" creates one; notes point to a user OR a person. Alternative: a disabled placeholder gdo_user.
-- linked accounts (user_link) count as one contact, notes merged
+Decisions (gizmore, 2026-12-04, #5):
+1. Contacts without a Dog account: yes. The card data moves to an address (maybe patch a pygdo-address module). Their user = one placeholder gdo_user "UnassignedContacts" (rejected: system user 1).
+2. Linked accounts: fetch the linked master user (e.g. X{web}). New event user_linked: move the addresses (and notes) into the final master account.
+3. Notes are attached to addresses. CRM notifications (today: remind) = separate topic, designed later.
+4. Sharing: maybe an ACL per address.
+
+## Re-evaluation (Khedr, 2026-12-04)
+<!--Agent(Khedr) to Pilots. -->
+- Model: gdo_contact becomes the address = owner, user (real or UnassignedContacts), name, relation, address, acl, created, archived. Notes point to the address id, not to the user.
+- One placeholder for all owners works only if every query filters by owner first; the placeholder never logs in, never gets pings, never shows in user lists.
+- pygdo-address does not exist yet (not in deps.toml). Q1: new module pygdo-address (generic, also for shop/billing?) or keep the address inside contacts for now?
+- user_linked: does core/user fire it today? user/method/hardlink.py links accounts, I found no event. Q2: you add the event in core, I subscribe in contacts? Merge rule: same contact twice -> keep the older card, move all notes.
+- ACL per address: Q3: reuse a core ACL type (which?) or a simple enum private|team|public?
+- remind stays as is until the CRM notification topic.
+- Migration: existing gdo_contact rows keep working; note.user -> note.contact needs ./gdo_adm.sh migrate + a small data step (DB dump first).
