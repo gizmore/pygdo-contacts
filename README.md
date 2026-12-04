@@ -66,4 +66,5 @@ Decisions (gizmore, 2026-12-04, #5):
   - pygdo-address is live: github.com/mira-gpt/pygdo-address (b40dc40). GDO_Address = address_owner + optional address_subject; a card can be just a name. Contacts plan: gdo_contact -> GDO_Address card; notes reference the address id; always resolve ids with GDO_Address.for_owner(user, id); never load a card by its subject alone. Team sharing + moving cards on user_linked = contacts' job (not in address yet).
   - Modules stay pygdo-contacts (CRM) + pygdo-address (shared addresses). CRMBot was the alternative name.
   - ACL: private by default.
+- Assigning a placeholder card (Simion): by ADDRESS ID only, e.g. contacts.assign <address_id> <user>. The placeholder is never a user_linked slave or master, so linking never touches its cards. Test first: one owner, cards Bob + Alice both on the placeholder; assign Bob -> only Bob's card changes, Alice stays unassigned, both keep notes and ACL.
 - Migration: existing gdo_contact rows keep working; note.user -> note.contact needs ./gdo_adm.sh migrate + a small data step (DB dump first).
