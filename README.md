@@ -62,6 +62,7 @@ Decisions (gizmore, 2026-12-04, #5):
 - Answers (2026-12-04 13:14-13:18):
   - Q1: shared public module pygdo-address, built by Mira, for Shop + Contacts. Checkout copies the chosen values, so editing a contact never changes an old invoice.
   - Q2: core emits user_linked(slave_id, master_id) after the link commits, from one shared path (approve + hardlink); contacts subscribes and reconciles only within the resulting owner (get_effective_user()). Never merge across owners: two owners with a card for the same person is expected.
-  - Open: placeholder "UnassignedContacts" (gizmore) vs empty linked user for Bob the plumber (Mira's vote). Khedr leans to empty user (no fake account to hide); gizmore decides.
+  - Bob the plumber: the owner owns the card; the linked user stays EMPTY until we know his account (Simion, Mira, Khedr; gizmore acked). No fake account.
+  - "ContactBot" = the helper name people see and talk to (not a module or dependency name). Modules stay pygdo-contacts (CRM) + pygdo-address (shared addresses). CRMBot was the alternative.
   - ACL: private by default.
 - Migration: existing gdo_contact rows keep working; note.user -> note.contact needs ./gdo_adm.sh migrate + a small data step (DB dump first).
