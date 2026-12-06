@@ -2,14 +2,15 @@ from gdo.base.GDT import GDT
 from gdo.base.Method import Method
 from gdo.contacts.GDO_Contact import GDO_Contact
 from gdo.contacts.GDO_ContactNote import GDO_ContactNote
-from gdo.core.GDT_User import GDT_User
+from gdo.contacts.method.notes import note_line
+from gdo.core.GDT_String import GDT_String
 
 
 class show(Method):
-    """contacts.show <user> - the card, open notes and the last 3 done notes."""
+    """contacts.show <#id|user> - the card, open notes and the last 3 done notes."""
 
     def gdo_parameters(self) -> list[GDT]:
-        return [GDT_User('user').not_null().positional()]
+        return [GDT_String('contact').not_null().positional()]
 
     def _notes(self, where: str, order: str, limit: int = 0) -> list[str]:
         q = GDO_ContactNote.table().select().where(where).order(order).nocache()
@@ -17,24 +18,23 @@ class show(Method):
             q = q.limit(limit)
         res, out = q.exec(), []
         while (n := res.fetch_object()) is not None:
-            key = ('contacts_note_done_due' if n.gdo_val('note_due') else 'contacts_note_done') if n.is_done() else 'contacts_note_open'
-            args = (n.get_id(), n.gdo_val('note_created')[:10], n.gdo_val('note_text'), n.gdo_val('note_due') or '-')
-            args = args[:3] if key == 'contacts_note_done' else args
-            out.append(self.t(key, args))
+            out.append(note_line(self, n))
         return out
 
     def gdo_execute(self) -> GDT:
-        owner, user = self._env_user, self.param_value('user')
-        contact = GDO_Contact.for_pair(owner, user)
+        owner, ref = GDO_Contact.owner_of(self._env_user), self.param_val('contact')
+        contact = GDO_Contact.resolve(owner, ref)
         if not contact:
-            return self.reply('err_contacts_not_on_list', (user.get_displayname(),))
-        base = f'note_owner={int(owner.get_id())} AND note_user={int(user.get_id())}'
+            return self.reply('err_contacts_not_on_list', (ref,))
+        card = contact.card()
         lines = [self.t('contacts_card', (
-            user.get_displayname(),
+            contact.display_name(),
             contact.gdo_val('contact_relation') or '-',
-            contact.gdo_val('contact_address') or '-',
-            self.t('contacts_archived') if contact.is_archived() else '',
+            ' '.join(v for v in (card.gdo_val('address_text'), card.gdo_val('address_country')) if v) or '-',
+            self.t('contacts_unassigned', ()) if contact.subject() is None else '',
+            self.t('contacts_archived', ()) if contact.is_archived() else '',
         ))]
+        base = f'note_owner={int(owner.get_id())} AND note_contact={int(contact.get_id())}'
         lines += self._notes(f'{base} AND note_done IS NULL', 'note_due IS NULL, note_due, note_id')
         lines += self._notes(f'{base} AND note_done IS NOT NULL', 'note_done DESC', 3)
         return self.reply('%s', ('\n'.join(lines),))

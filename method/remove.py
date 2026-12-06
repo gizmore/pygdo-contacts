@@ -1,20 +1,20 @@
 from gdo.base.GDT import GDT
 from gdo.base.Method import Method
 from gdo.contacts.GDO_Contact import GDO_Contact
-from gdo.core.GDT_User import GDT_User
+from gdo.core.GDT_String import GDT_String
 from gdo.date.Time import Time
 
 
 class remove(Method):
-    """contacts.remove <user> - archive a contact: off the list, open notes hidden, history kept."""
+    """contacts.remove <#id|user> - archive a card: off the list, open notes hidden, history kept."""
 
     def gdo_parameters(self) -> list[GDT]:
-        return [GDT_User('user').not_null().positional()]
+        return [GDT_String('contact').not_null().positional()]
 
     def gdo_execute(self) -> GDT:
-        owner, user = self._env_user, self.param_value('user')
-        contact = GDO_Contact.for_pair(owner, user)
+        owner, ref = GDO_Contact.owner_of(self._env_user), self.param_val('contact')
+        contact = GDO_Contact.resolve(owner, ref)
         if not contact or contact.is_archived():
-            return self.reply('err_contacts_not_on_list', (user.get_displayname(),))
+            return self.reply('err_contacts_not_on_list', (ref,))
         contact.save_val('contact_archived', Time.get_date())
-        return self.reply('msg_contacts_removed', (user.get_displayname(),))
+        return self.reply('msg_contacts_removed', (contact.display_name(),))

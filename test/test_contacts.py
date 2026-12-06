@@ -13,6 +13,7 @@ class module_contacts_Test(GDOTestCase):
         await super().asyncSetUp()
         Application.init(os.path.dirname(__file__ + "/../../../../"))
         loader = ModuleLoader.instance()
+        install_module('address')
         install_module('contacts')
         loader.load_modules_db(True)
         WebPlug.COOKIES = {}
@@ -77,6 +78,7 @@ class module_contacts_Test(GDOTestCase):
         cli_plug(giz, '$contacts.remove contacts_bob')
         self.assertNotIn('contacts_bob', cli_plug(giz, '$contacts.list'))
         self.assertNotIn('keep me', cli_plug(giz, '$contacts.open'))
+        self.assertIn('archived', cli_plug(giz, '$contacts.show contacts_bob'))
         self.assertIn('back on your contact list', cli_plug(giz, '$contacts.add contacts_bob'))
         self.assertEqual(1, cli_plug(giz, '$contacts.notes contacts_bob').count('keep me'))
 
@@ -101,3 +103,57 @@ class module_contacts_Test(GDOTestCase):
         self.assertIn('contacts_bob', cli_plug(giz, '$contacts.list --relation=customer'))
         self.assertNotIn('contacts_bob', cli_plug(giz, '$contacts.list --relation=family'))
         self.assertIn('Invalid', cli_plug(giz, '$contacts.set --relation=boss contacts_bob'))
+
+    ####################
+    # Address / assign #
+    ####################
+    @staticmethod
+    def _card_id(out: str) -> int:
+        return int(out.split('#')[1].split(' ')[0])
+
+    def _subject(self, aid: int) -> int:
+        return self._count(f'SELECT address_subject FROM gdo_address WHERE address_id={aid}')
+
+    def test_08_bob_alice_assign_by_address_id(self):
+        """Simion's test: two placeholder cards of one owner; assigning Bob changes only Bob's card."""
+        from gdo.contacts.module_contacts import module_contacts
+        giz, bob = cli_gizmore(), cli_user('contacts_realbob')
+        bot = int(module_contacts.contact_bot().get_id())
+        b = self._card_id(cli_plug(giz, '$contacts.new Bob the plumber'))
+        a = self._card_id(cli_plug(giz, '$contacts.new Alice'))
+        cli_plug(giz, f'$contacts.set --relation=customer #{b}')
+        cli_plug(giz, f'$contacts.set --relation=friend #{a}')
+        cli_plug(giz, f'$contacts.note #{b} fix the sink')
+        cli_plug(giz, f'$contacts.note #{a} birthday cake')
+        self.assertEqual(bot, self._subject(b))
+        self.assertEqual(bot, self._subject(a))
+        self.assertIn('unassigned', cli_plug(giz, f'$contacts.show #{a}'))
+        self.assertIn('linked', cli_plug(giz, f'$contacts.assign {b} contacts_realbob'))
+        self.assertEqual(int(bob.get_id()), self._subject(b))
+        self.assertEqual(bot, self._subject(a), 'Alice must stay on ContactBot')
+        owners = {self._count(f'SELECT address_owner FROM gdo_address WHERE address_id={x}') for x in (a, b)}
+        self.assertEqual({int(giz.get_id())}, owners, 'both cards keep their owner')
+        self.assertIn('fix the sink', cli_plug(giz, '$contacts.notes contacts_realbob'))
+        self.assertIn('birthday cake', cli_plug(giz, f'$contacts.notes #{a}'))
+        self.assertIn('customer', cli_plug(giz, f'$contacts.show #{b}'))
+        self.assertIn('friend', cli_plug(giz, f'$contacts.show #{a}'))
+        self.assertIn('already has a user', cli_plug(giz, f'$contacts.assign {b} contacts_realbob'))
+        self.assertIn('already have a card', cli_plug(giz, f'$contacts.assign {a} contacts_realbob'))
+        self.assertEqual(bot, self._subject(a))
+
+    def test_09_other_owner_cannot_touch_my_card(self):
+        giz, eve = cli_gizmore(), cli_user('contacts_eve')
+        cli_user('contacts_realbob2')
+        c = self._card_id(cli_plug(giz, '$contacts.new Carol'))
+        cli_plug(giz, f'$contacts.note #{c} carol secret')
+        self.assertIn('not on your contact list', cli_plug(eve, f'$contacts.assign {c} contacts_realbob2'))
+        self.assertIn('not on your contact list', cli_plug(eve, f'$contacts.show #{c}'))
+        self.assertIn('not on your contact list', cli_plug(eve, f'$contacts.note #{c} hijack'))
+        self.assertNotIn('carol secret', cli_plug(eve, '$contacts.open'))
+        from gdo.contacts.module_contacts import module_contacts
+        self.assertEqual(int(module_contacts.contact_bot().get_id()), self._subject(c))
+
+    def test_10_contactbot_is_not_a_contact(self):
+        giz = cli_gizmore()
+        self.assertIn('placeholder', cli_plug(giz, '$contacts.add ContactBot'))
+

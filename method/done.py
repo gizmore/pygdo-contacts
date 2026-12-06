@@ -13,7 +13,7 @@ class done(Method):
         return [GDT_UInt('id').not_null().positional()]
 
     def gdo_execute(self) -> GDT:
-        nid, owner = int(self.param_value('id')), int(self._env_user.get_id())
+        nid, owner = int(self.param_value('id')), int(self._env_user.get_effective_user().get_id())
         n = GDO_ContactNote.table().select().where(f'note_id={nid} AND note_owner={owner}').first().nocache().exec().fetch_object()
         if n is None:  # someone else's note looks exactly like a missing one
             return self.reply('err_contacts_note_unknown', (nid,))
