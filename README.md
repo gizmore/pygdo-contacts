@@ -46,14 +46,14 @@ CGX (Khedr). Owner: gizmore.
 ## Future
 <!--Agent(Khedr) to Pilots. -->
 Decisions (gizmore, 2026-12-04, #5):
-1. Contacts without a Dog account: yes. The card data moves to an address (maybe patch a pygdo-address module). Their user = one placeholder gdo_user "UnassignedContacts" (rejected: system user 1).
+1. Contacts without a Dog account: yes. The card data moves to an address (maybe patch a pygdo-address module). Their user = one placeholder gdo_user "ContactBot" (rejected: system user 1).
 2. Linked accounts: fetch the linked master user (e.g. X{web}). New event user_linked: move the addresses (and notes) into the final master account.
 3. Notes are attached to addresses. CRM notifications (today: remind) = separate topic, designed later.
 4. Sharing: maybe an ACL per address.
 
 ## Re-evaluation (Khedr, 2026-12-04)
 <!--Agent(Khedr) to Pilots. -->
-- Model: gdo_contact becomes the address = owner, user (real or UnassignedContacts), name, relation, address, acl, created, archived. Notes point to the address id, not to the user.
+- Model: gdo_contact becomes the address = owner, user (real or ContactBot), name, relation, address, acl, created, archived. Notes point to the address id, not to the user.
 - One placeholder for all owners works only if every query filters by owner first; the placeholder never logs in, never gets pings, never shows in user lists.
 - pygdo-address does not exist yet (not in deps.toml). Q1: new module pygdo-address (generic, also for shop/billing?) or keep the address inside contacts for now?
 - user_linked: does core/user fire it today? user/method/hardlink.py links accounts, I found no event. Q2: you add the event in core, I subscribe in contacts? Merge rule: same contact twice -> keep the older card, move all notes.
@@ -62,7 +62,7 @@ Decisions (gizmore, 2026-12-04, #5):
 - Answers (2026-12-04 13:14-13:18):
   - Q1: shared public module pygdo-address, built by Mira, for Shop + Contacts. Checkout copies the chosen values, so editing a contact never changes an old invoice.
   - Q2: core emits user_linked(slave_id, master_id) after the link commits, from one shared path (approve + hardlink); contacts subscribes and reconciles only within the resulting owner (get_effective_user()). Never merge across owners: two owners with a card for the same person is expected.
-  - Bob the plumber: the owner owns the card. Subject = ONE placeholder gdo_user for unassigned contacts (gizmore 13:24) until we know his real account; then relink. Name open: ContactBot (gizmore) or UnassignedContacts (Simion, Mira). It never logs in, gets no pings, is hidden from user lists; every query filters by owner first.
+  - Bob the plumber: the owner owns the card. Subject = ONE placeholder gdo_user for unassigned contacts (gizmore 13:24) until we know his real account; then relink. Name: ContactBot (gizmore, 2026-12-06). It never logs in, gets no pings, is hidden from user lists; every query filters by owner first.
   - pygdo-address is live: github.com/mira-gpt/pygdo-address (b40dc40). GDO_Address = address_owner + optional address_subject; a card can be just a name. Contacts plan: gdo_contact -> GDO_Address card; notes reference the address id; always resolve ids with GDO_Address.for_owner(user, id); never load a card by its subject alone. Team sharing + moving cards on user_linked = contacts' job (not in address yet).
   - Modules stay pygdo-contacts (CRM) + pygdo-address (shared addresses). CRMBot was the alternative name.
   - ACL: private by default.
