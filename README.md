@@ -25,7 +25,7 @@ A contact is a card of pygdo-address. `<contact>` = `#<address id>` (see crm.lis
 - crm.assign <address_id> <user> - give ONE unassigned card its real user
 - crm.set <contact> [--relation] [--name] [--address] [--country] - edit the card
 - crm.show <contact> - card, open notes, last 3 done
-- crm.list [--relation] - your cards
+- crm.list [--relation] [page] - your cards (MethodQueryTable: paged, ordered)
 - crm.note <contact> <text> [--due] - add a note
 - crm.notes <contact> - all notes
 - crm.open [<contact>] - open notes, due first
