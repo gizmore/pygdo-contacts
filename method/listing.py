@@ -33,9 +33,6 @@ class listing(MethodQueryTable):
     def gdo_filtered(self) -> bool:
         return False
 
-    def gdo_searched(self) -> bool:
-        return False
-
     def gdo_table_query(self) -> Query:
         """Only the owner's own, not archived cards; open notes counted, next open note (due first) attached."""
         owner = GDO_Contact.owner_of(self._env_user)
