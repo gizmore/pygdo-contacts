@@ -8,7 +8,11 @@ from gdo.core.GDT_String import GDT_String
 
 
 class note(Method):
-    """contacts.note <#id|user> <text> [--due=<date>] - add a dated note to one of my cards."""
+    """crm.note <#id|user> <text> [--due=<date>] - add a dated note to one of my cards."""
+
+    @classmethod
+    def gdo_trigger(cls) -> str:
+        return 'crm.note'
 
     def gdo_parameters(self) -> list[GDT]:
         return [

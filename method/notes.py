@@ -12,7 +12,11 @@ def note_line(method: Method, n) -> str:
 
 
 class notes(Method):
-    """contacts.notes <#id|user> - all my notes on a card, open and done (history, also when archived)."""
+    """crm.notes <#id|user> - all my notes on a card, open and done (history, also when archived)."""
+
+    @classmethod
+    def gdo_trigger(cls) -> str:
+        return 'crm.notes'
 
     def gdo_parameters(self) -> list[GDT]:
         return [GDT_String('contact').not_null().positional()]

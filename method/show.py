@@ -7,7 +7,11 @@ from gdo.core.GDT_String import GDT_String
 
 
 class show(Method):
-    """contacts.show <#id|user> - the card, open notes and the last 3 done notes."""
+    """crm.show <#id|user> - the card, open notes and the last 3 done notes."""
+
+    @classmethod
+    def gdo_trigger(cls) -> str:
+        return 'crm.show'
 
     def gdo_parameters(self) -> list[GDT]:
         return [GDT_String('contact').not_null().positional()]

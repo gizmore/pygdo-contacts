@@ -7,7 +7,11 @@ from gdo.core.GDT_RestOfText import GDT_RestOfText
 
 
 class new(Method):
-    """contacts.new <name> - a card for someone without an account (subject = ContactBot until contacts.assign)."""
+    """crm.new <name> - a card for someone without an account (subject = ContactBot until contacts.assign)."""
+
+    @classmethod
+    def gdo_trigger(cls) -> str:
+        return 'crm.new'
 
     def gdo_parameters(self) -> list[GDT]:
         return [GDT_RestOfText('name').not_null().positional()]

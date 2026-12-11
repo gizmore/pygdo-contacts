@@ -7,7 +7,11 @@ from gdo.date.Time import Time
 
 
 class done(Method):
-    """contacts.done <id> - mark one of MY notes done. A second done keeps the first date."""
+    """crm.done <id> - mark one of MY notes done. A second done keeps the first date."""
+
+    @classmethod
+    def gdo_trigger(cls) -> str:
+        return 'crm.done'
 
     def gdo_parameters(self) -> list[GDT]:
         return [GDT_UInt('id').not_null().positional()]

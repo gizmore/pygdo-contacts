@@ -6,7 +6,11 @@ from gdo.core.GDT_User import GDT_User
 
 
 class assign(Method):
-    """contacts.assign <address_id> <user> - give ONE unassigned card its real user. By address id only."""
+    """crm.assign <address_id> <user> - give ONE unassigned card its real user. By address id only."""
+
+    @classmethod
+    def gdo_trigger(cls) -> str:
+        return 'crm.assign'
 
     def gdo_parameters(self) -> list[GDT]:
         return [

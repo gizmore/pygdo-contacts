@@ -6,7 +6,11 @@ from gdo.date.Time import Time
 
 
 class remove(Method):
-    """contacts.remove <#id|user> - archive a card: off the list, open notes hidden, history kept."""
+    """crm.remove <#id|user> - archive a card: off the list, open notes hidden, history kept."""
+
+    @classmethod
+    def gdo_trigger(cls) -> str:
+        return 'crm.remove'
 
     def gdo_parameters(self) -> list[GDT]:
         return [GDT_String('contact').not_null().positional()]

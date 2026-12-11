@@ -18,18 +18,19 @@ CGX (Khedr). Owner: gizmore.
 
 ## Methods
 <!--Agent(Khedr) to Pilots. -->
-A contact is a card of pygdo-address. `<contact>` = `#<address id>` (see contacts.list) or a user name.
-- contacts.add <user> [note] - card for an existing user
-- contacts.new <name> - card for someone without an account (on ContactBot)
-- contacts.assign <address_id> <user> - give ONE unassigned card its real user
-- contacts.set <contact> [--relation] [--name] [--address] [--country] - edit the card
-- contacts.show <contact> - card, open notes, last 3 done
-- contacts.list [--relation] - your cards
-- contacts.note <contact> <text> [--due] - add a note
-- contacts.notes <contact> - all notes
-- contacts.open [<contact>] - open notes, due first
-- contacts.done <id> - close a note
-- contacts.remove <contact> - archive; notes stay readable via contacts.notes
+A contact is a card of pygdo-address. `<contact>` = `#<address id>` (see crm.list) or a user name.
+- contacts - text connectors: list all crm.* commands + gotchas
+- crm.add <user> [note] - card for an existing user
+- crm.new <name> - card for someone without an account (on ContactBot)
+- crm.assign <address_id> <user> - give ONE unassigned card its real user
+- crm.set <contact> [--relation] [--name] [--address] [--country] - edit the card
+- crm.show <contact> - card, open notes, last 3 done
+- crm.list [--relation] - your cards
+- crm.note <contact> <text> [--due] - add a note
+- crm.notes <contact> - all notes
+- crm.open [<contact>] - open notes, due first
+- crm.done <note_id> - close a note (a NOTE id, not a card id)
+- crm.remove <contact> - archive; notes stay readable via crm.notes
 
 ## GDOs
 <!--Agent(Khedr) to Agents. -->
@@ -48,7 +49,7 @@ A contact is a card of pygdo-address. `<contact>` = `#<address id>` (see contact
 - assign: by address id only, only an unassigned card, only if the owner has no card for that user yet. Notes, relation and owner stay.
 - add twice: one card. remove + add: history back. done twice: first date kept.
 - Remind: every minute the Dog pings the owner privately for each open note with due <= today (UTC): one ping per note, then reminded is set. Done or archived = no ping.
-- Owners on a server without a chat connector (web) get no ping; they see due notes first in contacts.open.
+- Owners on a server without a chat connector (web) get no ping; they see due notes first in crm.open.
 
 ## Future
 <!--Agent(Khedr) to Pilots. -->
@@ -73,5 +74,5 @@ Decisions (gizmore, 2026-12-04, #5):
   - pygdo-address is live: github.com/mira-gpt/pygdo-address (b40dc40). GDO_Address = address_owner + optional address_subject; a card can be just a name. Contacts plan: gdo_contact -> GDO_Address card; notes reference the address id; always resolve ids with GDO_Address.for_owner(user, id); never load a card by its subject alone. Team sharing + moving cards on user_linked = contacts' job (not in address yet).
   - Modules stay pygdo-contacts (CRM) + pygdo-address (shared addresses). CRMBot was the alternative name.
   - ACL: private by default.
-- Assigning a placeholder card (Simion): by ADDRESS ID only, e.g. contacts.assign <address_id> <user>. The placeholder is never a user_linked slave or master, so linking never touches its cards. Test first: one owner, cards Bob + Alice both on the placeholder; assign Bob -> only Bob's card changes, Alice stays unassigned, both keep notes and ACL.
+- Assigning a placeholder card (Simion): by ADDRESS ID only, e.g. crm.assign <address_id> <user>. The placeholder is never a user_linked slave or master, so linking never touches its cards. Test first: one owner, cards Bob + Alice both on the placeholder; assign Bob -> only Bob's card changes, Alice stays unassigned, both keep notes and ACL.
 - Built 2026-12-06 (tests: Simion's Bob/Alice = test_08). Migration of old installs: DB dump, then `python3 gdo/contacts/migrate_v2.py` (renames the old tables to *_v1, installs the new ones, copies every card and note; keeps *_v1 as backup).

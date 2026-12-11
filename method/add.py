@@ -9,7 +9,11 @@ from gdo.core.GDT_User import GDT_User
 
 
 class add(Method):
-    """contacts.add <user> [note] - a card for an existing user. Idempotent; restores an archived card."""
+    """crm.add <user> [note] - a card for an existing user. Idempotent; restores an archived card."""
+
+    @classmethod
+    def gdo_trigger(cls) -> str:
+        return 'crm.add'
 
     def gdo_parameters(self) -> list[GDT]:
         return [

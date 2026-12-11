@@ -5,11 +5,11 @@ from gdo.contacts.GDT_ContactRelation import GDT_ContactRelation
 
 
 class listing(Method):
-    """contacts.list [--relation=..] - my cards (#address id + name) with their number of open notes."""
+    """crm.list [--relation=..] - my cards (#address id + name) with their number of open notes."""
 
     @classmethod
     def gdo_trigger(cls) -> str:
-        return 'contacts.list'
+        return 'crm.list'
 
     def gdo_parameters(self) -> list[GDT]:
         return [GDT_ContactRelation('relation')]

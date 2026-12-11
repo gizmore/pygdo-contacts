@@ -6,11 +6,11 @@ from gdo.core.GDT_String import GDT_String
 
 
 class opened(Method):
-    """contacts.open [<#id|user>] - my open notes (not done, card not archived), due ones first."""
+    """crm.open [<#id|user>] - my open notes (not done, card not archived), due ones first."""
 
     @classmethod
     def gdo_trigger(cls) -> str:
-        return 'contacts.open'
+        return 'crm.open'
 
     def gdo_parameters(self) -> list[GDT]:
         return [GDT_String('contact').positional()]

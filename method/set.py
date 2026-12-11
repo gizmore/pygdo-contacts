@@ -7,7 +7,11 @@ from gdo.core.GDT_Text import GDT_Text
 
 
 class set(Method):
-    """contacts.set <#id|user> [--relation=..] [--name=..] [--address=..] [--country=XX] - edit one of my cards."""
+    """crm.set <#id|user> [--relation=..] [--name=..] [--address=..] [--country=XX] - edit one of my cards."""
+
+    @classmethod
+    def gdo_trigger(cls) -> str:
+        return 'crm.set'
 
     def gdo_parameters(self) -> list[GDT]:
         return [
