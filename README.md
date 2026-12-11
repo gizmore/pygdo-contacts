@@ -19,7 +19,7 @@ CGX (Khedr). Owner: gizmore.
 ## Methods
 <!--Agent(Khedr) to Pilots. -->
 A contact is a card of pygdo-address. `<contact>` = `#<address id>` (see crm.list) or a user name.
-- contacts - text connectors: list all crm.* commands + gotchas
+- crm - text connectors: list all crm.* commands + gotchas
 - crm.add <user> [note] - card for an existing user
 - crm.new <name> - card for someone without an account (on ContactBot)
 - crm.assign <address_id> <user> - give ONE unassigned card its real user
